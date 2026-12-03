@@ -28,7 +28,7 @@ Currently Atlas supports the following providers (& it would be highly appreciat
 * [Maestro](https://www.gomaestro.org/).
 * Locally ran node along with [Kupo](https://cardanosolutions.github.io/kupo/). We have tested with version 10.1.3 of `cardano-node` and 2.10.0 of Kupo.
   * Note that node connection is supported both via network socket and Ogmios URL.
-* [Blockfrost](https://blockfrost.io/).
+* [Blockfrost](https://blockfrost.io/) and Blockfrost-compatible endpoints (such as [Demeter](https://demeter.run/), self-hosted [Dolos](https://github.com/txpipe/dolos), or Blockfrost RYO). Note that Blockfrost has announced a staged sunset of its hosted API and recommends migrating to Demeter or a self-hosted stack.
 
 <Callout type="warning">
   Following API functions don't have an optimal implementation for Blockfrost:
@@ -64,7 +64,7 @@ To provide information about the provider, we will create a `config.json` file w
 
 where `coreProvider` field can have one of following possible values:
 
-<Tabs items={['Maestro', 'Local Node (socket connection) with Kupo', 'Local Node (Ogmios URL connection) with Kupo', 'Blockfrost']}>
+<Tabs items={['Maestro', 'Local Node (socket connection) with Kupo', 'Local Node (Ogmios URL connection) with Kupo', 'Blockfrost', 'Blockfrost-compatible (e.g. Demeter, Dolos)']}>
   <Tab>
     ```json
     "coreProvider": { "maestroToken": "<Your-API-Key>", "turboSubmit": false },
@@ -103,6 +103,30 @@ where `coreProvider` field can have one of following possible values:
     "coreProvider": { "blockfrostKey": "<Your-API-Key>" },
     ```
   </Tab>
+  <Tab>
+    Base URL with API key (e.g. Demeter):
+
+    ```json
+    "coreProvider": {
+      "blockfrostUrl": "https://cardano-mainnet.blockfrost-m1.dmtr.host",
+      "blockfrostKey": "<Your-Demeter-API-Key>"
+    },
+    ```
+
+    Authenticated host URL (no `blockfrostKey` required) or unauthenticated self-hosted endpoint (e.g. Dolos Mini-Blockfrost with `route_prefix = "/api/v0"` under `[serve.minibf]`):
+
+    ```json
+    "coreProvider": {
+      "blockfrostUrl": "https://<Your-Demeter-API-Key>.cardano-mainnet.blockfrost-m1.dmtr.host"
+    },
+    ```
+
+    ```json
+    "coreProvider": {
+      "blockfrostUrl": "http://localhost:3000"
+    },
+    ```
+  </Tab>
 </Tabs>
 
 Here is the explanation for each of the JSON keys above:
@@ -114,6 +138,7 @@ Here is the explanation for each of the JSON keys above:
     * Similarly `localTxSubmissionCache` denotes if one would like to consider locally submitted transactions to know for already spend inputs and to be made available outputs when utilising UTxO query functions. `cacheInterval` here denotes how long (in seconds) would one like to consider previously submitted transactions. We wouldn't want to carry huge amount of data in memory, so it's better to forget about old submitted transactions as their information would already be reflected in the tip.
   * For Ogmios with Kupo provider, `ogmiosUrl` is the URL of Ogmios host and rest of the fields are same as in "Local node with Kupo provider".
   * For Blockfrost, `blockfrostKey` holds the required api key.
+  * For a custom Blockfrost-compatible endpoint (such as Demeter, self-hosted Dolos, or Blockfrost RYO), `blockfrostUrl` holds the base URL (any trailing `/` or `/api/v0` segment is normalized automatically) and `blockfrostKey` is optional (omit it when using an authenticated host URL or an unauthenticated local endpoint; note that for self-hosted Dolos Mini-Blockfrost, configure `route_prefix = "/api/v0"` under `[serve.minibf]`).
 * **`networkId`**: Specifies your network and must be one of `mainnet`, `preprod`, `preview`, `testnet` (for legacy testnet) & `privnet` (for local private network).
 * **`logging`**: It's a list of [scribes](https://hackage.haskell.org/package/katip-0.8.7.3/docs/Katip.html#t:Scribe) to register. Its parameters (like `severity`, `verbosity`) and its general usage can be understood by going over their official haddock documentation [here](https://hackage.haskell.org/package/katip-0.8.7.2/docs/Katip.html). Katip is also explained in [this](https://link.springer.com/book/10.1007/978-1-4842-3739-7) book on web development in Haskell. Please have a look at haddock for `FromJSON` and `ToJSON` instances of [`GYLogScriptType`](https://haddock.atlas-app.io/GeniusYield-Types-Logging.html#t:GYLogScribeType) to see sample usage.
 * **`logTiming`**: (Optional) If set to `true`, operations involving provider are timed and corresponding durations are logged.
